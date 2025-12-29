@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gold Finance Pro</title>
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --gold-hover: #F1C40F;
+            --dark-bg: #121212;
+            --card-bg: #1E1E1E;
+            --text-gray: #B0B0B0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark-bg);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        h2 {
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .input-box { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: var(--text-gray); font-size: 0.85rem; }
+        
+        input {
+            width: 100%;
+            padding: 14px;
+            background: #2A2A2A;
+            border: 1px solid #333;
+            color: white;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        input:focus { border-color: var(--gold); outline: none; }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 16px;
+            border: none;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-calc { background: var(--gold); color: black; flex: 2; }
+        .btn-calc:hover { background: var(--gold-hover); transform: translateY(-2px); }
+        
+        .btn-reset { background: #444; color: white; flex: 1; }
+        .btn-reset:hover { background: #555; }
+
+        #result-area {
+            margin-top: 30px;
+            display: none;
+            padding-top: 20px;
+            border-top: 1px dashed #444;
+        }
+
+        .row { display: flex; justify-content: space-between; margin-bottom: 12px; }
+        .label { color: var(--text-gray); }
+        .value { color: white; font-weight: 600; }
+        .highlight { color: var(--gold); font-size: 1.4rem; font-weight: bold; }
+        
+        .badge {
+            background: rgba(212, 175, 55, 0.1);
+            color: var(--gold);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>GOLD FINANCE</h2>
+    
+    <div class="input-box">
+        <label>Principal Amount (₹)</label>
+        <input type="number" id="amount" placeholder="Enter amount">
+    </div>
+
+    <div class="input-box">
+        <label>Date Taken</label>
+        <input type="date" id="startDate">
+    </div>
+
+    <div class="input-box">
+        <label>Return Date</label>
+        <input type="date" id="endDate">
+    </div>
+
+    <div class="button-group">
+        <button class="btn-calc" onclick="calculateInterest()">CALCULATE</button>
+        <button class="btn-reset" onclick="resetForm()">RESET</button>
+    </div>
+
+    <div id="result-area">
+        <div class="row">
+            <span class="label">Duration (30-day rule)</span>
+            <span class="value" id="resDays">--</span>
+        </div>
+        <div class="row">
+            <span class="label">Interest Rate</span>
+            <span class="badge" id="resRate">--</span>
+        </div>
+        <div class="row">
+            <span class="label">Interest Amount</span>
+            <span class="value" id="resInterest">--</span>
+        </div>
+        <div class="row" style="margin-top: 20px;">
+            <span class="label" style="color: white;">TOTAL PAYABLE</span>
+            <span class="highlight" id="resTotal">--</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function calculateInterest() {
+        const payload = {
+            amount: document.getElementById('amount').value,
+            startDate: document.getElementById('startDate').value,
+            endDate: document.getElementById('endDate').value
+        };
+
+        if(!payload.amount || !payload.startDate || !payload.endDate) {
+            alert("Please fill all fields");
+            return;
+        }
+
+        try {
+            const response = await fetch('/calculate', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+            
+            document.getElementById('result-area').style.display = 'block';
+            document.getElementById('resDays').innerText = data.days + ' Days';
+            document.getElementById('resRate').innerText = data.rate + '% per month';
+            document.getElementById('resInterest').innerText = '₹' + data.interest;
+            document.getElementById('resTotal').innerText = '₹' + data.total;
+        } catch (err) {
+            alert("Error connecting to server.");
+        }
+    }
+
+    function resetForm() {
+        document.getElementById('amount').value = '';
+        document.getElementById('startDate').value = '';
+        document.getElementById('endDate').value = '';
+        document.getElementById('result-area').style.display = 'none';
+        document.getElementById('amount').focus();
+    }
+</script>
+
+</body>
+</html>
